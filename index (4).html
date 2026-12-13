@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Tests Egypt's 2030 rabies-free vaccination target against every national stray-dog vaccination total we could find, and shows where the public reporting stops.">
+<meta property="og:title" content="Rabies-free by 2030: is Egypt's pace enough?">
+<title>Rabies-free by 2030: is Egypt's pace enough?</title>
+<style>
+:root{--bg:#f2f5f7;--card:#fff;--ink:#14212b;--mute:#53636f;--line:#d3dbe1;--blue:#1b5fc2;--warn:#b3261e;--ok:#1d6b45;--lowbg:#fff4d6}
+@media (prefers-color-scheme:dark){:root{--bg:#10171d;--card:#18222a;--ink:#e8eef2;--mute:#9fb0bc;--line:#2c3a45;--blue:#6aa5ff;--warn:#ff8b82;--ok:#69d19a;--lowbg:#3a3118}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:860px;margin:0 auto;padding:32px 18px 64px}
+h1{font:700 clamp(28px,5vw,44px)/1.1 Georgia,"Times New Roman",serif;margin:0 0 12px}
+h2{font:700 22px/1.2 Georgia,serif;margin:40px 0 10px}
+p{max-width:68ch}
+.lede{font-size:18px;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+label{display:block;font-weight:600;font-size:14px}
+label output{float:right;color:var(--blue);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.check{display:flex;gap:8px;align-items:center;font-weight:400;margin-top:14px}
+.gap{margin-top:18px}
+.bar-row{margin:14px 0}
+.bar-row small{display:block;color:var(--mute)}
+.track{height:34px;background:var(--bg);border:1px solid var(--line);position:relative}
+.fill{height:100%;min-width:2px}
+.fill.need{background:var(--warn)}
+.fill.have{background:var(--blue)}
+.big{font:700 clamp(30px,6vw,52px)/1 Georgia,serif;color:var(--warn)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.facts div{border-top:3px solid var(--line);padding-top:6px}
+.facts b{display:block;font-size:22px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.low{background:var(--lowbg)}
+.tag{font-size:12px;font-weight:700;padding:2px 6px;border:1px solid currentColor;border-radius:3px}
+.tag.high{color:var(--ok)}.tag.low{color:var(--warn)}
+a{color:var(--blue)}
+a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--mute);font-size:11px}
+ul{padding-left:20px;max-width:68ch}
+footer{margin-top:40px;color:var(--mute);font-size:14px}
+.big.ok{color:var(--ok)}
+.note{font-size:14px;color:var(--mute)}
+a:hover{text-decoration-thickness:2px}
+@media(max-width:560px){main{padding:20px 12px 48px}.panel{padding:13px}}
+@media print{body{background:#fff;color:#000}input[type=range],.check{display:none}.panel{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<h1>Egypt promised a rabies-free 2030. We could not find national dog totals after mid-March.</h1>
+<p class="lede">The government's goal is to vaccinate at least 70% of an estimated 10 to 11 million stray dogs. National totals were announced every few weeks early in 2026. The newest precise ones we found are from 10 and 14 March, and the November national campaign produced only local tallies. This page collects every total we could find, tests the target against them, and shows where the public record thins out.</p>
+
+<p class="note">Data collected up to 13 December 2026. Ministry-reported figures, not audited.</p>
+<h2>Test the target</h2>
+<div class="panel">
+ <div class="controls">
+  <label>Stray dog population <output id="oPop"></output><input id="pop" type="range" min="8" max="15" step="0.5" value="10.5"></label>
+  <label>Vaccination target <output id="oTgt"></output><input id="tgt" type="range" min="40" max="90" step="5" value="70"></label>
+  <label>Deadline (31 Dec of) <output id="oDy"></output><input id="dy" type="range" min="2028" max="2040" step="1" value="2030"></label>
+ </div>
+ <label class="check"><input id="low" type="checkbox"> Include low-confidence rows in the pace calculation</label>
+ <p style="color:var(--mute);font-size:14px;margin-bottom:0">Official estimate is 10 to 11 million dogs. Drag it higher to see how an uncertain population changes the answer.</p>
+</div>
+
+<div class="panel gap">
+ <div class="big" id="ratio">-</div>
+ <p id="ratioText" style="margin-top:6px"></p>
+ <div class="bar-row"><small>Vaccinations per day needed to hit the target by the deadline</small><div class="track"><div class="fill need" id="bNeed"></div></div><b id="vNeed"></b></div>
+ <div class="bar-row"><small id="haveLabel">Vaccinations per day reported so far</small><div class="track"><div class="fill have" id="bHave"></div></div><b id="vHave"></b></div>
+ <div class="facts">
+  <div><small>Dogs to vaccinate in total</small><b id="fGoal"></b></div>
+  <div><small>Latest reported total used</small><b id="fLast"></b></div>
+  <div><small>Year target is reached at the reported pace</small><b id="fReach"></b></div>
+ </div>
+</div>
+
+<h2>Reported vaccinations since 1 January 2026</h2>
+<div class="panel"><svg id="chart" viewBox="0 0 600 230" role="img" aria-label="Line chart of cumulative dogs vaccinated by date"></svg></div>
+
+<h2>The data</h2>
+<p>Each row is a cumulative total announced by the Ministry of Agriculture and Land Reclamation and reported by the outlets linked. Rows are tagged by how well they are confirmed.</p>
+<div class="tablewrap panel"><table id="tbl"><thead><tr><th scope="col">Date</th><th scope="col">Vaccinated</th><th scope="col">Sterilized</th><th scope="col">Confidence</th><th scope="col">Sources</th></tr></thead><tbody></tbody></table></div>
+
+<h2>When the numbers were published</h2>
+<div class="panel">
+ <p style="margin-top:0">National dog totals found: 7 precise ones between 14 January and 14 March (about one every 10 days), then one approximate Jan-to-April figure repeated in July, and one undated total. <b id="gapDays"></b> days passed between the 14 March total and 13 December, the research cutoff for this version, with no newer dated national total found.</p>
+ <svg id="tl" viewBox="0 0 600 70" role="img" aria-label="Timeline of dates when national dog vaccination totals were published"></svg>
+</div>
+
+<h2>Same ministry, same season</h2>
+<div class="panel">
+ <p style="margin-top:0">On 11 December the ministry announced exact livestock vaccination counts for the first week of a national campaign: <b>2,062,826 doses</b> (1,140,191 for foot-and-mouth disease and 922,635 for Rift Valley fever), reported by <a href="https://masrawy.com/news/news_egypt/details/2026/12/11/3092424/" target="_blank" rel="noopener">Masrawy</a> and <a href="https://gate.ahram.org.eg/News/6031128.aspx" target="_blank" rel="noopener">Al-Ahram Gate</a> within days.</p>
+ <p>For the week-long national dog campaign that began on <a href="https://www.shorouknews.com/news/view.aspx?cdate=31102026&amp;id=b335c778-621a-4628-95f7-5330ee27dd95" target="_blank" rel="noopener">1 November</a>, we found only governorate tallies, for example 185 dogs in two days in Sohag, 139 on day one in Dakahlia and 318 in two days in Aswan (<a href="https://www.youlyou.com/86455" target="_blank" rel="noopener">Youlyou</a>), and no national total.</p>
+ <p style="margin-bottom:0;color:var(--mute);font-size:14px">The diseases, animals and campaigns differ, so the numbers are not comparable. The point is reporting practice: the same agency can publish national counts quickly when it chooses to.</p>
+</div>
+
+<h2>What this tool cannot tell you</h2>
+<ul>
+ <li>"No national total found" means we did not find one. Totals may exist on ministry channels that search does not index.</li>
+ <li>These are ministry-reported figures. Nobody here has audited them, and the page does not claim the real count is higher or lower.</li>
+ <li>High confidence means two or more outlets repeated the same ministry figure. That is not independent verification, since outlets may be quoting the same statement. Low confidence means a single source, an approximate figure, or an unclear date.</li>
+ <li>The population figure is an official estimate with no published method. A 2014 study cited by an animal welfare group put it near 15 million, and a Zawia3 report says the minister gave 12 to 14 million in January 2026. Ahram Weekly (24 July) still cites 10 to 11 million.</li>
+ <li>We assume the deadline is the end of 2030 and the 70% target is a total, not a yearly rate. We did not find the ministry stating either more precisely.</li>
+ <li>Ahram Weekly reports the General Authority for Veterinary Services aims to vaccinate at least 70% of stray dogs in towns and cities, so the 70% may not apply to the whole national estimate used here.</li>
+ <li>The pace is the average since 1 January 2026. We do not know when counting actually started, so the true pace could differ.</li>
+ <li>Counts since January do not say how many dogs were vaccinated twice, or how long protection lasts.</li>
+ <li>Later totals may exist. An undated total of 19,875 vaccinated and 1,759 sterilized appears in Al-Watan (<a href="https://www.elwatannews.com/news/details/8257676" target="_blank" rel="noopener">link</a>) and is listed but not used.</li>
+</ul>
+
+<h2>Who else is working on this</h2>
+<p>Searches in English and Arabic for progress totals returned news reports of ministry statements but no consolidated public tracker. That is not proof that none exists.</p>
+
+<footer>Built during the Blind Spot hackathon. AI tool used: Claude (research help and code drafting). Data collected from the public sources linked above.</footer>
+</main>
+
+<script>
+const ROWS=[
+{d:"2026-01-14",v:2538,s:162,c:"high",calc:1,src:[["Al-Ahram Online","https://english.ahram.org.eg/NewsContent/1/2/560499/Egypt/Society/Egypt-vaccinates,-neuters-over-,-stray-dogs-in--da.aspx"],["CairoScene","https://cairoscene.com/Buzz/Ministry-of-Agriculture-Vaccinates-Neuters-Over-2-700-Stray-Dogs"]]},
+{d:"2026-01-31",v:4517,s:445,c:"low",calc:1,note:"single dated outlet, repeated by Zawia3 (date unknown)",src:[["Egypt Today","https://www.egypttoday.com/Article/1/144782/Egypt-starts-campaign-of-‘Vaccination-of-Stray-Dogs’"],["Zawia3","https://zawia3.com/en/stray-dogs/"]]},
+{d:"2026-02-10",v:8254,s:1122,c:"high",calc:1,src:[["Al-Ahram Online","https://english.ahram.org.eg/NewsContent/1/2/562111/Egypt/Society/Egypt-vaccinates,-neuters-thousands-of-stray-dogs-.aspx"],["Al Arabiya (Arabic)","https://www.alarabiya.net/arab-and-world/egypt/2026/02/11/مع-ازدياد-حالات-العقر-الحكومة-المصرية-تعلن-تحصين-وتعقيم-الاف-الكلاب-الضالة-"]]},
+{d:"2026-02-16",v:10282,s:1360,c:"high",calc:1,src:[["Al-Ahram Online","https://english.ahram.org.eg/UI/Front/Inner.aspx?NewsContentID=562465"],["Al-Watan (Arabic)","https://www.elwatannews.com/news/details/8225805"],["Ahram Gate (Arabic)","https://gate.ahram.org.eg/News/5531250.aspx"]]},
+{d:"2026-02-25",v:12665,s:1593,c:"high",calc:1,src:[["Al-Ahram Online","https://english.ahram.org.eg/News/562995.aspx"],["SceneNow","https://scenenow.com/News/13-000-Stray-Dogs-Vaccinated-Against-Rabies-in-Egypt-in-2026"]]},
+{d:"2026-03-10",v:16311,s:1660,c:"high",calc:1,src:[["Al-Ahram Online","https://english.ahram.org.eg/NewsContent/1/2/563764/Egypt/Society/Egypt-vaccinates-,-stray-dogs,-sterilizes-,-in-rab.aspx"],["see.news","https://see.news/egypt-opens-1st-stray-dog-shelter-in-cairo-with-capacity-for-700-animals"]]},
+{d:"2026-03-14",v:16691,s:1672,c:"low",calc:1,note:"single outlet so far",src:[["Egypt Today","https://www.egypttoday.com/Article/1/145619/Agriculture-Ministry-18K-dogs-vaccinated-sterilized-as-part-of-national"]]},
+{d:"2026-04-30",v:24000,s:2000,c:"low",calc:1,note:"approximate, Jan to April, end date estimated",src:[["Al-Ahram Weekly","https://english.ahram.org.eg/News/573283.aspx"]]},
+{d:"undated",v:19875,s:1759,c:"low",calc:0,note:"date not shown, not used in calculation",src:[["Al-Watan (Arabic)","https://www.elwatannews.com/news/details/8257676"]]}
+];
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString("en-US");
+const DAY=864e5, START=Date.UTC(2026,0,1);
+
+// table
+const tb=document.querySelector("#tbl tbody");
+ROWS.forEach(r=>{
+ const tr=document.createElement("tr"); if(r.c==="low") tr.className="low";
+ const cells=[r.d,fmt(r.v),fmt(r.s)];
+ cells.forEach(t=>{const td=document.createElement("td");td.textContent=t;tr.appendChild(td)});
+ const tc=document.createElement("td");const tag=document.createElement("span");tag.className="tag "+r.c;tag.textContent=r.c==="high"?"High":"Low";tc.appendChild(tag);
+ if(r.note){const n=document.createElement("div");n.style.cssText="font-size:12px;color:var(--mute)";n.textContent=r.note;tc.appendChild(n)}
+ tr.appendChild(tc);
+ const ts=document.createElement("td");
+ r.src.forEach((s,i)=>{if(i)ts.appendChild(document.createTextNode(", "));const a=document.createElement("a");a.href=s[1];a.textContent=s[0];a.target="_blank";a.rel="noopener";ts.appendChild(a)});
+ tr.appendChild(ts);tb.appendChild(tr);
+});
+
+function used(){return ROWS.filter(r=>r.calc&&(r.c==="high"||$("low").checked))}
+
+function update(){
+ const pop=+$("pop").value*1e6, tgt=+$("tgt").value/100, dy=+$("dy").value;
+ $("oPop").textContent=(pop/1e6).toFixed(1)+" million";
+ $("oTgt").textContent=Math.round(tgt*100)+"%";
+ $("oDy").textContent=dy;
+ const u=used(), last=u[u.length-1], d0=Date.parse(last.d);
+ const elapsed=(d0-START)/DAY+1;
+ const pace=last.v/elapsed;
+ const goal=pop*tgt, remaining=Math.max(goal-last.v,0);
+ const left=(Date.UTC(dy,11,31)-d0)/DAY;
+ $("fGoal").textContent=fmt(goal);
+ $("fLast").textContent=fmt(last.v)+" ("+last.d+")";
+ $("haveLabel").textContent="Vaccinations per day reported so far (Jan 1 to "+last.d+")";
+ if(left<=0){$("ratio").textContent="n/a";$("ratioText").textContent="The deadline is before the latest reported total.";return}
+ const need=remaining/left, ratio=need/pace;
+ const rd=ratio<10?ratio.toFixed(1):ratio.toFixed(0);
+ $("ratio").classList.toggle("ok",ratio<=1);
+ if(ratio<=1){$("ratio").textContent="On pace";$("ratioText").textContent="At the reported pace the target would be reached by the deadline, if the ministry's figures are taken at face value."}
+ else{$("ratio").textContent=rd+"x";$("ratioText").textContent="The reported pace would need to be about "+rd+" times faster to reach the target by the deadline, if the ministry's figures are taken at face value."}
+ $("vNeed").textContent=fmt(need)+" per day";
+ $("vHave").textContent=fmt(pace)+" per day";
+ const max=Math.max(need,pace);
+ $("bNeed").style.width=(need/max*100)+"%";
+ $("bHave").style.width=Math.max(pace/max*100,0.4)+"%";
+ const reach=new Date(d0+remaining/pace*DAY).getUTCFullYear();
+ $("fReach").textContent=reach>9999?"never":String(reach);
+ drawChart(u);
+}
+
+function drawChart(u){
+ const W=600,H=230,L=52,R=14,T=14,B=30;
+ const pts=u.map(r=>({x:(Date.parse(r.d)-START)/DAY,y:r.v}));
+ const mx=Math.max(...pts.map(p=>p.x))||1, my=Math.max(...pts.map(p=>p.y));
+ const X=x=>L+x/mx*(W-L-R), Y=y=>H-B-y/my*(H-T-B);
+ let s='<line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'" stroke="currentColor" opacity=".3"/>';
+ [0,.5,1].forEach(f=>{const y=Y(my*f);s+='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="currentColor" opacity=".12"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end">'+fmt(my*f)+'</text>'});
+ s+='<polyline fill="none" stroke="var(--blue)" stroke-width="2.5" points="'+pts.map(p=>X(p.x)+","+Y(p.y)).join(" ")+'"/>';
+ u.forEach((r,i)=>{const p=pts[i];s+='<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="4" fill="'+(r.c==="low"?"var(--warn)":"var(--blue)")+'"/>'});
+ s+='<text x="'+L+'" y="'+(H-10)+'">1 Jan 2026</text><text x="'+(W-R)+'" y="'+(H-10)+'" text-anchor="end">'+u[u.length-1].d+'</text>';
+ $("chart").innerHTML=s;
+}
+function drawTimeline(){
+ const END=Date.UTC(2026,11,13), W=600, L=14, R=14, y=34;
+ const X=t=>L+(t-START)/(END-START)*(W-L-R);
+ const pub=["2026-01-14","2026-01-31","2026-02-10","2026-02-16","2026-02-25","2026-03-10","2026-03-14"].map(Date.parse);
+ const approx=Date.parse("2026-07-24"), camp=Date.parse("2026-11-01");
+ let s='<line x1="'+L+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="currentColor" opacity=".3"/>';
+ s+='<line x1="'+X(pub[pub.length-1])+'" y1="'+y+'" x2="'+(W-R)+'" y2="'+y+'" stroke="var(--warn)" stroke-width="3" opacity=".6"/>';
+ pub.forEach(t=>{s+='<circle cx="'+X(t)+'" cy="'+y+'" r="5" fill="var(--blue)"/>'});
+ s+='<circle cx="'+X(approx)+'" cy="'+y+'" r="5" fill="var(--card)" stroke="var(--warn)" stroke-width="2"/>';
+ s+='<line x1="'+X(camp)+'" y1="'+(y-12)+'" x2="'+X(camp)+'" y2="'+(y+12)+'" stroke="currentColor" stroke-width="2"/>';
+ s+='<text x="'+L+'" y="62">1 Jan</text><text x="'+X(pub[pub.length-1])+'" y="16" text-anchor="middle">14 Mar</text><text x="'+X(approx)+'" y="16" text-anchor="middle">24 Jul (approx)</text><text x="'+X(camp)+'" y="62" text-anchor="middle">1 Nov campaign</text><text x="'+(W-R)+'" y="62" text-anchor="end">13 Dec</text>';
+ $("tl").innerHTML=s;
+ $("gapDays").textContent=Math.round((END-pub[pub.length-1])/DAY);
+}
+drawTimeline();
+["pop","tgt","dy","low"].forEach(id=>$(id).addEventListener("input",update));
+update();
+</script>
+</body>
+</html>
